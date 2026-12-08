@@ -31,3 +31,19 @@ import gym_hil  # noqa: F401
 def test_hil(env_task, image_obs):
     env = gym.make(f"gym_hil/{env_task}", image_obs=image_obs)
     check_env(env.unwrapped)
+
+
+@pytest.mark.parametrize("env_task", ["PandaPickCubeBase-v0", "PandaArrangeBoxesBase-v0"])
+def test_step_reports_is_success(env_task):
+    env = gym.make(f"gym_hil/{env_task}", image_obs=False)
+    env.reset(seed=0)
+
+    _, _, _, _, info = env.step(env.action_space.sample())
+    assert info["is_success"] is False
+
+    # With sparse rewards a reward of 1.0 means the task is solved.
+    env.unwrapped._compute_reward = lambda: 1.0
+    _, _, terminated, _, info = env.step(env.action_space.sample())
+    assert info["is_success"] is True
+    assert terminated
+    env.close()

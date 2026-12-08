@@ -145,7 +145,7 @@ class PandaPickCubeGymEnv(FrankaGymEnv):
 
         terminated = bool(success or exceeded_bounds)
 
-        return obs, rew, terminated, False, {"succeed": success}
+        return obs, rew, terminated, False, {"is_success": bool(success)}
 
     def _compute_observation(self) -> dict:
         """Compute the current observation."""

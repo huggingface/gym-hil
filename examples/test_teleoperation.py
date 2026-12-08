@@ -87,7 +87,7 @@ def main():
             obs, reward, terminated, truncated, info = env.step(dummy_action)
 
             # Print some feedback
-            if info.get("succeed", False):
+            if info.get("is_success", False):
                 print("\nSuccess! Block has been picked up.")
 
             # If auto-reset is disabled, manually reset when episode ends
