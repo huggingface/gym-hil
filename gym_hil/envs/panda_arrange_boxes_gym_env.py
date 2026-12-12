@@ -104,11 +104,11 @@ class PandaArrangeBoxesGymEnv(FrankaGymEnv):
         self.reset_robot()
 
         positions_coords = np.linspace(-self.block_range, self.block_range, self.no_blocks)
-        np.random.shuffle(positions_coords)
+        self.np_random.shuffle(positions_coords)
 
         # Sample a new block position
         blocks = [f"block{i}" for i in range(1, self.no_blocks + 1)]
-        np.random.shuffle(blocks)
+        self.np_random.shuffle(blocks)
 
         for block, pos in zip(blocks, positions_coords, strict=False):
             block_x_coord = self._data.joint(block).qpos[0]
