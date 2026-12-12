@@ -15,6 +15,7 @@
 # limitations under the License.
 
 import gymnasium as gym
+import numpy as np
 import pytest
 from gymnasium.utils.env_checker import check_env
 
@@ -31,6 +32,31 @@ import gym_hil  # noqa: F401
 def test_hil(env_task, image_obs):
     env = gym.make(f"gym_hil/{env_task}", image_obs=image_obs)
     check_env(env.unwrapped)
+
+
+@pytest.mark.parametrize(
+    "env_task, kwargs",
+    [
+        ("PandaPickCubeBase-v0", {"random_block_position": True}),
+        ("PandaArrangeBoxesBase-v0", {}),
+    ],
+)
+def test_reset_seed_reproduces_object_positions(env_task, kwargs):
+    global_rng_state = np.random.get_state()
+    try:
+        with gym.make(f"gym_hil/{env_task}", image_obs=False, **kwargs) as env:
+            np.random.seed(0)
+            first, _ = env.reset(seed=42)
+            first_next, _ = env.reset()
+
+            np.random.seed(1)
+            second, _ = env.reset(seed=42)
+            second_next, _ = env.reset()
+
+        np.testing.assert_array_equal(first["environment_state"], second["environment_state"])
+        np.testing.assert_array_equal(first_next["environment_state"], second_next["environment_state"])
+    finally:
+        np.random.set_state(global_rng_state)
 
 
 @pytest.mark.parametrize("env_task", ["PandaPickCubeBase-v0", "PandaArrangeBoxesBase-v0"])
