@@ -174,6 +174,11 @@ The configuration file is a JSON file with the following structure:
 }
 ```
 
+If Pygame reports the triggers as axes, add their indices to the controller's `axes` mapping.
+For example, set `"lt": 2` and `"rt": 5` if those are the indices reported by your device.
+Each trigger mapped as an axis overrides its corresponding button and activates above `0.5`.
+For a trigger that moves toward `-1` when pressed, set its entry in `axis_inversion` to `true`.
+
 ## LeRobot Compatibility
 
 All environments in `gym-hil` are designed to work seamlessly with Hugging Face's LeRobot codebase for human-in-the-loop reinforcement learning. This makes it easy to:

@@ -277,12 +277,16 @@ class GamepadController(InputController):
         # Get button mappings from config
         buttons = self.controller_config.get("buttons", {})
 
+        axes = self.controller_config.get("axes", {})
         print("Gamepad controls:")
         print(f"  {buttons.get('rb', 'RB')} button: Intervention")
         print("  Left analog stick: Move in X-Y plane")
         print("  Right analog stick (vertical): Move in Z axis")
-        print(f"  {buttons.get('lt', 'LT')} button: Close gripper")
-        print(f"  {buttons.get('rt', 'RT')} button: Open gripper")
+        for trigger, action in (("lt", "Close"), ("rt", "Open")):
+            if trigger in axes:
+                print(f"  {axes[trigger]} axis: {action} gripper")
+            else:
+                print(f"  {buttons.get(trigger, trigger.upper())} button: {action} gripper")
         print(f"  {buttons.get('b', 'B')}/Circle button: Exit")
         print(f"  {buttons.get('y', 'Y')}/Triangle button: End episode with SUCCESS")
         print(f"  {buttons.get('a', 'A')}/Cross button: End episode with FAILURE")
@@ -307,8 +311,10 @@ class GamepadController(InputController):
         y_button = buttons.get("y", 3)  # Default to 3 if not found
         a_button = buttons.get("a", 0)  # Default to 0 if not found (Logitech F310)
         x_button = buttons.get("x", 2)  # Default to 2 if not found (Logitech F310)
-        lt_button = buttons.get("lt", 6)  # Default to 6 if not found
-        rt_button = buttons.get("rt", 7)  # Default to 7 if not found
+        # On some controllers the legacy trigger buttons are actually stick clicks.
+        axes = self.controller_config.get("axes", {})
+        lt_button = None if "lt" in axes else buttons.get("lt", 6)
+        rt_button = None if "rt" in axes else buttons.get("rt", 7)
         rb_button = buttons.get("rb", 5)  # Default to 5 if not found
 
         for event in pygame.event.get():
@@ -332,6 +338,13 @@ class GamepadController(InputController):
                     self.close_gripper_command = False
                 elif event.button == rt_button:
                     self.open_gripper_command = False
+
+            elif event.type == pygame.JOYAXISMOTION and event.instance_id == self.joystick.get_instance_id():
+                inversion = self.controller_config.get("axis_inversion", {})
+                if event.axis == axes.get("lt"):
+                    self.close_gripper_command = (-event.value if inversion.get("lt") else event.value) > 0.5
+                elif event.axis == axes.get("rt"):
+                    self.open_gripper_command = (-event.value if inversion.get("rt") else event.value) > 0.5
 
             # Check for RB button for intervention flag
             if self.joystick.get_button(rb_button):
